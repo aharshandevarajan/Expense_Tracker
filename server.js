@@ -30,12 +30,15 @@ mongoose.connect(
 app.post("/post", async (req, res) => {
     try {
         const { title, amount } = req.body;
+        if (!title || !amount) {
+            return res.status(400).json({ message: "Title and amount are required" });
+        }
         const NewExpense = new Expense({ title, amount })
         await NewExpense.save();
         res.json({ message: "Expense Created successfully", Expense: NewExpense });
     }
     catch (error) {
-        res.send({ message: "Error creating in expense", error: error.message })
+        res.status(500).send({ message: "Error creating in expense", error: error.message })
     }
 })
 
@@ -44,7 +47,7 @@ app.get("/get", async (req, res) => {
         const data = await Expense.find();
         res.json({ message: "Data fetched successfully", data })
     } catch (error) {
-        res.json({ message: "Error in fetching", error: error.message })
+        res.status(500).json({ message: "Error in fetching", error: error.message })
     }
 })
 
